@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>imaginary call</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500&family=Shippori+Mincho:wght@400;600&display=swap');
+
+:root {
+  --bg: #0e0e12;
+  --surface: #17171e;
+  --surface2: #1f1f28;
+  --border: #2c2c3a;
+  --accent: #7c6ff7;
+  --accent-soft: rgba(124,111,247,0.15);
+  --accent-glow: rgba(124,111,247,0.45);
+  --text: #e8e6f2;
+  --text-muted: #6b6880;
+  --text-sub: #9994b0;
+  --danger: #e05c7a;
+  --danger-soft: rgba(224,92,122,0.15);
+  --green: #5ccf8a;
+  --green-soft: rgba(92,207,138,0.15);
+  --call-bg: #0a0a0f;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+html, body {
+  height:100%; background:var(--bg);
+  color:var(--text);
+  font-family:'Noto Sans JP', sans-serif;
+  font-weight:300;
+  overflow:hidden;
+}
+
+/* ===== SCREENS ===== */
+.screen {
+  position:fixed; inset:0;
+  display:none; flex-direction:column;
+  background:var(--bg);
+  overflow:hidden;
+}
+.screen.active { display:flex; }
+
+/* ===== WELCOME ===== */
+#welcomeScreen {
+  align-items:center; justify-content:flex-start;
+  padding:32px 24px 48px;
+  overflow-y:auto;
+  background: radial-gradient(ellipse at 30% 20%, rgba(124,111,247,0.08) 0%, transparent 60%),
+              radial-gradient(ellipse at 70% 80%, rgba(224,92,122,0.05) 0%, transparent 60%),
+              var(--bg);
+}
+
+.welcome-inner {
+  width:100%; max-width:400px;
+  display:flex; flex-direction:column;
+  align-items:center; gap:28px;
+}
+
+.welcome-logo {
+  font-family:'Shippori Mincho', serif;
+  font-size:13px; letter-spacing:0.4em;
+  color:var(--text-muted); text-transform:lowercase;
+}
+
+.welcome-title {
+  font-family:'Shippori Mincho', serif;
+  font-size:26px; font-weight:600;
+  letter-spacing:0.1em; text-align:center;
+  line-height:1.4;
+}
+
+.welcome-card {
+  width:100%; background:var(--surface);
+  border:1px solid var(--border); border-radius:20px;
+  padding:24px; display:flex; flex-direction:column; gap:20px;
+}
+
+.welcome-section { display:flex; flex-direction:column; gap:8px; }
+
+.welcome-section-title {
+  font-size:11px; letter-spacing:0.2em;
+  color:var(--accent); text-transform:uppercase;
+  font-weight:500;
+}
+
+.welcome-section-body {
+  font-size:13px; line-height:1.8;
+  color:var(--text-sub);
+}
+
+.welcome-section-body strong {
+  color:var(--text); font-weight:500;
+}
+
+.welcome-btn {
+  width:100%; padding:16px;
+  border-radius:14px; border:none;
+  background:var(--accent); color:#fff;
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:15px; font-weight:500;
+  letter-spacing:0.05em; cursor:pointer;
+  transition:all 0.2s ease;
+}
+.welcome-btn:active { transform:scale(0.97); opacity:0.9; }
+
+/* ===== HOME ===== */
+#homeScreen { background:var(--bg); }
+
+.home-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:16px 20px 12px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.home-header-title {
+  font-family:'Shippori Mincho', serif;
+  font-size:18px; font-weight:600;
+  letter-spacing:0.1em;
+}
+
+.home-header-left { display:flex; align-items:center; gap:4px; }
+.home-header-right { display:flex; align-items:center; gap:4px; }
+
+.icon-btn {
+  width:40px; height:40px; border-radius:50%;
+  border:none; background:none;
+  color:var(--text-muted); font-size:18px;
+  cursor:pointer; display:flex;
+  align-items:center; justify-content:center;
+  transition:all 0.2s ease;
+}
+.icon-btn:active { background:var(--surface2); transform:scale(0.92); }
+
+.tabs {
+  display:flex; border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.tab-btn {
+  flex:1; padding:13px;
+  border:none; background:none;
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:13px; font-weight:300;
+  color:var(--text-muted); cursor:pointer;
+  border-bottom:2px solid transparent;
+  transition:all 0.2s ease;
+  letter-spacing:0.05em;
+}
+.tab-btn.active {
+  color:var(--accent);
+  border-bottom-color:var(--accent);
+  font-weight:500;
+}
+
+.tab-content { display:none; flex:1; overflow-y:auto; }
+.tab-content.active { display:flex; flex-direction:column; }
+
+/* 連絡先リスト */
+.contact-list { padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+
+.contact-item {
+  display:flex; align-items:center; gap:14px;
+  padding:12px 14px; background:var(--surface);
+  border:1px solid var(--border); border-radius:16px;
+  animation:fadeUp 0.3s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(8px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.contact-avatar {
+  width:48px; height:48px; border-radius:50%;
+  background:var(--surface2); border:1px solid var(--border);
+  object-fit:cover; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; overflow:hidden;
+}
+.contact-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+.contact-name {
+  flex:1; font-size:15px; font-weight:400;
+  letter-spacing:0.03em;
+}
+
+.contact-actions { display:flex; align-items:center; gap:4px; }
+
+.call-btn {
+  width:44px; height:44px; border-radius:50%;
+  border:none; background:var(--green-soft);
+  color:var(--green); font-size:18px;
+  cursor:pointer; display:flex;
+  align-items:center; justify-content:center;
+  transition:all 0.2s ease;
+}
+.call-btn:active { transform:scale(0.92); background:rgba(92,207,138,0.25); }
+
+.more-btn {
+  width:36px; height:36px; border-radius:50%;
+  border:none; background:none;
+  color:var(--text-muted); font-size:16px;
+  cursor:pointer; display:flex;
+  align-items:center; justify-content:center;
+  transition:all 0.2s ease;
+}
+.more-btn:active { background:var(--surface2); }
+
+.empty-state {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:12px; padding:40px;
+}
+
+.empty-icon { font-size:48px; opacity:0.3; }
+.empty-text { font-size:14px; color:var(--text-muted); text-align:center; line-height:1.7; }
+
+/* 録音リスト */
+.recording-list { padding:12px 16px; display:flex; flex-direction:column; gap:8px; }
+
+.recording-item {
+  padding:14px 16px; background:var(--surface);
+  border:1px solid var(--border); border-radius:16px;
+  display:flex; flex-direction:column; gap:10px;
+  animation:fadeUp 0.3s ease;
+}
+
+.recording-header { display:flex; align-items:center; gap:10px; }
+
+.recording-icon {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--danger-soft); color:var(--danger);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; flex-shrink:0;
+}
+
+.recording-info { flex:1; min-width:0; }
+.recording-name { font-size:13px; font-weight:400; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.recording-meta { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+.recording-controls { display:flex; gap:8px; }
+
+.rec-ctrl-btn {
+  flex:1; padding:10px;
+  border-radius:10px; border:1px solid var(--border);
+  background:var(--surface2); color:var(--text-sub);
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:12px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  transition:all 0.2s ease;
+}
+.rec-ctrl-btn:active { transform:scale(0.96); }
+.rec-ctrl-btn.dl { color:var(--green); border-color:rgba(92,207,138,0.3); }
+
+/* カスタムプレイヤー */
+.rec-player {
+  display:flex; flex-direction:column; gap:8px;
+}
+
+.rec-player-top {
+  display:flex; align-items:center; gap:10px;
+}
+
+.rec-play-btn {
+  width:38px; height:38px; border-radius:50%; border:none;
+  background:var(--accent-soft); color:var(--accent);
+  border:1px solid rgba(124,111,247,0.3);
+  font-size:14px; cursor:pointer; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s ease;
+}
+.rec-play-btn:active { transform:scale(0.92); }
+
+.rec-time {
+  font-size:11px; color:var(--text-muted);
+  font-family:monospace; letter-spacing:0.05em;
+  white-space:nowrap; flex-shrink:0; min-width:80px;
+}
+
+/* シークバー */
+.rec-seek-wrap {
+  position:relative; height:20px;
+  display:flex; align-items:center; cursor:pointer;
+  flex:1;
+}
+
+.rec-seek-track {
+  width:100%; height:4px; border-radius:2px;
+  background:var(--border); position:relative; overflow:hidden;
+}
+
+.rec-seek-fill {
+  height:100%; border-radius:2px;
+  background:var(--accent); width:0%;
+  transition:width 0.1s linear;
+  pointer-events:none;
+}
+
+.rec-seek-input {
+  position:absolute; inset:0; width:100%; height:100%;
+  opacity:0; cursor:pointer; margin:0;
+  -webkit-appearance:none; appearance:none;
+}
+
+audio.hidden-audio { display:none; }
+
+/* ===== MODALS ===== */
+.modal-overlay {
+  position:fixed; inset:0; z-index:100;
+  background:rgba(0,0,0,0.7); backdrop-filter:blur(4px);
+  display:none; align-items:flex-end; justify-content:center;
+}
+.modal-overlay.active { display:flex; }
+
+.modal {
+  width:100%; max-width:480px;
+  background:var(--surface); border-radius:24px 24px 0 0;
+  border:1px solid var(--border);
+  padding:24px 20px 40px;
+  animation:slideUp 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  max-height:85vh; overflow-y:auto;
+}
+
+@keyframes slideUp {
+  from { transform:translateY(100%); opacity:0; }
+  to { transform:translateY(0); opacity:1; }
+}
+
+.modal-handle {
+  width:40px; height:4px; border-radius:2px;
+  background:var(--border); margin:0 auto 20px;
+}
+
+.modal-title {
+  font-family:'Shippori Mincho', serif;
+  font-size:18px; font-weight:600;
+  letter-spacing:0.05em; margin-bottom:20px;
+  text-align:center;
+}
+
+.modal-input {
+  width:100%; padding:14px 16px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:12px; color:var(--text);
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:15px; outline:none;
+  transition:border-color 0.2s;
+  margin-bottom:12px;
+}
+.modal-input:focus { border-color:var(--accent); }
+
+.modal-label {
+  font-size:12px; color:var(--text-muted);
+  letter-spacing:0.05em; margin-bottom:8px;
+  display:block;
+}
+
+.avatar-upload-area {
+  width:100%; padding:20px;
+  border:2px dashed var(--border); border-radius:16px;
+  display:flex; flex-direction:column;
+  align-items:center; gap:10px; cursor:pointer;
+  margin-bottom:16px; transition:border-color 0.2s;
+}
+.avatar-upload-area:hover { border-color:var(--accent); }
+.avatar-preview {
+  width:72px; height:72px; border-radius:50%;
+  background:var(--surface2); object-fit:cover;
+  display:flex; align-items:center; justify-content:center;
+  font-size:28px; overflow:hidden;
+}
+.avatar-preview img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+.avatar-upload-hint { font-size:12px; color:var(--text-muted); text-align:center; }
+
+.modal-btn {
+  width:100%; padding:15px;
+  border-radius:14px; border:none;
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:15px; font-weight:500;
+  cursor:pointer; transition:all 0.2s ease;
+  margin-bottom:8px;
+}
+.modal-btn:active { transform:scale(0.97); }
+.modal-btn.primary { background:var(--accent); color:#fff; }
+.modal-btn.secondary { background:var(--surface2); color:var(--text-sub); border:1px solid var(--border); }
+.modal-btn.danger { background:var(--danger-soft); color:var(--danger); border:1px solid rgba(224,92,122,0.3); }
+
+/* メニューモーダル */
+.menu-list { display:flex; flex-direction:column; gap:6px; }
+.menu-item {
+  padding:16px; border-radius:12px;
+  background:var(--surface2); border:none;
+  color:var(--text); font-family:'Noto Sans JP', sans-serif;
+  font-size:14px; cursor:pointer; text-align:left;
+  display:flex; align-items:center; gap:12px;
+  transition:all 0.15s ease;
+}
+.menu-item:active { transform:scale(0.98); background:var(--border); }
+.menu-item.danger { color:var(--danger); }
+.menu-icon { width:20px; text-align:center; font-size:16px; }
+
+/* ダイアログ */
+.dialog-overlay {
+  position:fixed; inset:0; z-index:200;
+  background:rgba(0,0,0,0.8); backdrop-filter:blur(6px);
+  display:none; align-items:center; justify-content:center;
+  padding:24px;
+}
+.dialog-overlay.active { display:flex; }
+
+.dialog {
+  width:100%; max-width:320px;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:20px; padding:28px 24px 20px;
+  animation:popIn 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  text-align:center;
+}
+@keyframes popIn {
+  from { transform:scale(0.85); opacity:0; }
+  to { transform:scale(1); opacity:1; }
+}
+.dialog-icon { font-size:32px; margin-bottom:14px; }
+.dialog-title { font-family:'Shippori Mincho', serif; font-size:17px; font-weight:600; margin-bottom:10px; line-height:1.5; }
+.dialog-body { font-size:13px; color:var(--text-sub); line-height:1.8; margin-bottom:20px; }
+.dialog-btns { display:flex; gap:8px; }
+.dialog-btn {
+  flex:1; padding:13px;
+  border-radius:12px; border:none;
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:14px; cursor:pointer; transition:all 0.2s;
+}
+.dialog-btn:active { transform:scale(0.96); }
+.dialog-btn.cancel { background:var(--surface); color:var(--text-sub); border:1px solid var(--border); }
+.dialog-btn.confirm { background:var(--green); color:#fff; font-weight:500; }
+
+/* ===== CALL SCREEN ===== */
+#callScreen {
+  background:var(--call-bg);
+  align-items:stretch;
+  justify-content:flex-start;
+  position:relative;
+  overflow:hidden;
+}
+
+/* PCでは中央に縦長カード表示（YouTubeショート比率） */
+@media (min-width: 600px) {
+  #callScreen {
+    align-items:center;
+    justify-content:center;
+    background: radial-gradient(ellipse at 30% 20%, rgba(124,111,247,0.05) 0%, transparent 60%), var(--bg);
+  }
+  .call-card {
+    /* 9:16比率・画面高さ基準 */
+    height: min(94svh, 94vh);
+    width: calc(min(94svh, 94vh) * 9 / 16);
+    max-width: 420px;
+    background: var(--call-bg);
+    border: 1px solid var(--border);
+    border-radius: 32px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+  }
+}
+
+@media (max-width: 599px) {
+  .call-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: -webkit-fill-available;
+    min-height: -moz-available;
+    min-height: fill-available;
+  }
+  .call-footer {
+    margin-top: auto;
+  }
+}
+
+#callScreen::before {
+  content:''; position:absolute;
+  inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%, rgba(124,111,247,0.06) 0%, transparent 70%);
+  transition:opacity 0.5s ease;
+}
+#callScreen.monitoring::before {
+  background:radial-gradient(ellipse at 50% 40%, rgba(124,111,247,0.18) 0%, transparent 70%);
+}
+
+.call-header {
+  width:100%; padding:20px 20px 10px;
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; position:relative; z-index:1;
+}
+
+.call-timer {
+  font-family:'Shippori Mincho', serif;
+  font-size:15px; letter-spacing:0.2em;
+  color:var(--text-muted);
+}
+
+.call-center {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:16px; position:relative; z-index:1;
+}
+
+.call-avatar-wrap {
+  position:relative; cursor:pointer;
+  -webkit-user-select:none; user-select:none;
+}
+
+.call-avatar {
+  width:140px; height:140px; border-radius:50%;
+  background:var(--surface2); border:2px solid var(--border);
+  object-fit:cover; overflow:hidden;
+  display:flex; align-items:center; justify-content:center;
+  font-size:56px; transition:all 0.4s ease;
+  filter:grayscale(40%) brightness(0.7);
+}
+.call-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+
+.call-avatar-wrap.monitoring .call-avatar {
+  filter:grayscale(0%) brightness(1);
+  box-shadow:0 0 0 3px rgba(124,111,247,0.5), 0 0 40px rgba(124,111,247,0.3);
+}
+
+.call-avatar-ring {
+  position:absolute; inset:-10px;
+  border-radius:50%; border:2px solid rgba(124,111,247,0.3);
+  opacity:0; pointer-events:none;
+  transition:opacity 0.3s;
+}
+.call-avatar-wrap.monitoring .call-avatar-ring {
+  opacity:1;
+  animation:ringPulse 2s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%,100% { transform:scale(1); opacity:0.4; }
+  50% { transform:scale(1.06); opacity:0.1; }
+}
+
+.call-name {
+  font-family:'Shippori Mincho', serif;
+  font-size:22px; font-weight:600;
+  letter-spacing:0.1em;
+}
+
+.call-status {
+  font-size:12px; letter-spacing:0.15em;
+  color:var(--text-muted); text-transform:uppercase;
+}
+
+/* 波形 */
+.call-waveform {
+  display:flex; align-items:center;
+  justify-content:center; gap:3px;
+  height:40px; opacity:0;
+  transition:opacity 0.4s ease;
+}
+.call-avatar-wrap.monitoring ~ .call-waveform { opacity:1; }
+
+.wave-bar {
+  width:3px; border-radius:2px;
+  background:var(--accent); opacity:0.7;
+  animation:waveIdle 1.5s ease-in-out infinite;
+}
+.wave-bar:nth-child(2) { animation-delay:0.1s; }
+.wave-bar:nth-child(3) { animation-delay:0.2s; }
+.wave-bar:nth-child(4) { animation-delay:0.3s; }
+.wave-bar:nth-child(5) { animation-delay:0.4s; }
+.wave-bar:nth-child(6) { animation-delay:0.3s; }
+.wave-bar:nth-child(7) { animation-delay:0.2s; }
+.wave-bar:nth-child(8) { animation-delay:0.1s; }
+
+@keyframes waveIdle {
+  0%,100% { height:4px; }
+  50% { height:10px; }
+}
+
+/* 通話ボタン */
+.call-footer {
+  width:100%; padding:20px 32px 48px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0; position:relative; z-index:1;
+}
+
+.call-ctrl {
+  display:flex; flex-direction:column;
+  align-items:center; gap:8px;
+}
+
+.call-ctrl-btn {
+  width:60px; height:60px; border-radius:50%;
+  border:none; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; transition:all 0.2s ease;
+  -webkit-user-select:none; user-select:none;
+}
+.call-ctrl-btn:active { transform:scale(0.9); }
+
+.call-ctrl-label {
+  font-size:11px; color:var(--text-muted);
+  letter-spacing:0.05em;
+}
+
+.btn-mute { background:var(--surface2); color:var(--text-sub); border:1px solid var(--border); }
+.btn-mute.active { background:var(--accent-soft); color:var(--accent); border-color:rgba(124,111,247,0.4); }
+
+.btn-end { background:var(--danger); color:#fff; width:68px; height:68px; font-size:24px; }
+
+.btn-rec { background:var(--surface2); color:var(--text-sub); border:1px solid var(--border); }
+.btn-rec.active { background:var(--danger-soft); color:var(--danger); border-color:rgba(224,92,122,0.4); }
+.btn-rec.active .rec-dot { animation:recBlink 1s ease-in-out infinite; }
+
+@keyframes recBlink {
+  0%,100% { opacity:1; }
+  50% { opacity:0.3; }
+}
+
+/* ===== SETTINGS SCREEN ===== */
+#settingsScreen { overflow:hidden; }
+
+.settings-header {
+  display:flex; align-items:center; gap:12px;
+  padding:16px 20px; border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+
+.back-btn {
+  width:36px; height:36px; border-radius:50%;
+  border:none; background:none; color:var(--text-muted);
+  font-size:18px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.back-btn:active { background:var(--surface2); }
+
+.settings-title {
+  font-family:'Shippori Mincho', serif;
+  font-size:18px; font-weight:600; letter-spacing:0.05em;
+}
+
+.settings-body { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:8px; }
+
+.settings-section {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; overflow:hidden;
+}
+
+.settings-section-title {
+  font-size:11px; letter-spacing:0.2em;
+  color:var(--accent); text-transform:uppercase;
+  padding:14px 16px 6px; font-weight:500;
+}
+
+.settings-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 16px; gap:12px;
+  border-top:1px solid var(--border);
+}
+.settings-row:first-of-type { border-top:none; }
+
+.settings-row-label { font-size:14px; flex:1; }
+.settings-row-sub { font-size:11px; color:var(--text-muted); margin-top:2px; }
+
+.key-capture-btn {
+  padding:7px 14px; border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--surface2); color:var(--text);
+  font-family:monospace; font-size:13px;
+  cursor:pointer; min-width:72px; text-align:center;
+  transition:all 0.2s;
+}
+.key-capture-btn:hover { border-color:var(--accent); color:var(--accent); }
+.key-capture-btn.listening {
+  border-color:var(--accent); color:var(--accent);
+  background:var(--accent-soft);
+  animation:blink 0.7s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+.settings-select {
+  padding:8px 12px; border-radius:8px;
+  border:1px solid var(--border);
+  background:var(--surface2); color:var(--text);
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:13px; cursor:pointer;
+  max-width:240px; width:240px;
+  outline:none;
+}
+
+.color-row { display:flex; align-items:center; gap:10px; }
+.color-input {
+  width:40px; height:40px; border-radius:8px;
+  border:1px solid var(--border); cursor:pointer;
+  background:none; padding:2px;
+}
+
+/* ===== HELP SCREEN ===== */
+#helpScreen { overflow:hidden; }
+
+.help-body { flex:1; overflow-y:auto; padding:20px 16px; display:flex; flex-direction:column; gap:16px; }
+
+.help-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:20px;
+}
+
+.help-card-title {
+  font-size:12px; letter-spacing:0.2em;
+  color:var(--accent); text-transform:uppercase;
+  font-weight:500; margin-bottom:12px;
+}
+
+.help-card-body {
+  font-size:13px; line-height:1.9;
+  color:var(--text-sub);
+}
+.help-card-body strong { color:var(--text); font-weight:500; }
+
+/* ===== AVATAR TRIMMER ===== */
+#trimmerOverlay {
+  position:fixed; inset:0; z-index:300;
+  background:rgba(0,0,0,0.92);
+  display:none; flex-direction:column;
+  align-items:center; justify-content:center;
+  padding:24px; gap:20px;
+}
+#trimmerOverlay.active { display:flex; }
+
+.trimmer-title {
+  font-family:'Shippori Mincho', serif;
+  font-size:16px; letter-spacing:0.1em; color:var(--text);
+}
+
+.trimmer-hint {
+  font-size:11px; color:var(--text-muted); text-align:center; line-height:1.7;
+}
+
+.trimmer-stage {
+  width:280px; height:280px;
+  border-radius:50%; overflow:hidden;
+  border:2px solid var(--accent);
+  position:relative; cursor:grab;
+  background:#111;
+  touch-action:none;
+}
+.trimmer-stage:active { cursor:grabbing; }
+
+#trimmerCanvas {
+  position:absolute; top:0; left:0;
+  pointer-events:none;
+}
+
+.trimmer-zoom {
+  display:flex; align-items:center; gap:12px;
+  width:280px;
+}
+.trimmer-zoom-icon { font-size:14px; color:var(--text-muted); }
+.trimmer-zoom input {
+  flex:1; accent-color:var(--accent);
+}
+
+.trimmer-btns {
+  display:flex; gap:10px; width:280px;
+}
+.trimmer-btn {
+  flex:1; padding:13px; border-radius:12px; border:none;
+  font-family:'Noto Sans JP', sans-serif;
+  font-size:14px; cursor:pointer; transition:all 0.2s;
+}
+.trimmer-btn:active { transform:scale(0.96); }
+.trimmer-btn.ok { background:var(--accent); color:#fff; font-weight:500; }
+.trimmer-btn.cancel { background:var(--surface2); color:var(--text-sub); border:1px solid var(--border); }
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position:fixed; bottom:32px; left:50%; transform:translateX(-50%);
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:100px; padding:10px 20px;
+  font-size:13px; color:var(--text-sub);
+  z-index:999; opacity:0;
+  transition:opacity 0.3s; pointer-events:none;
+  white-space:nowrap;
+}
+.toast.show { opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- ===== WELCOME ===== -->
+<div id="welcomeScreen" class="screen">
+  <div class="welcome-inner">
+    <div class="welcome-logo">imaginary call</div>
+    <div class="welcome-title">このアプリについて</div>
+    <div class="welcome-card">
+      <div class="welcome-section">
+        <div class="welcome-section-title">アプリの使い方</div>
+        <div class="welcome-section-body">
+          このアプリは「音声モニタリング」という技術を使って、イマジナリーフレンドと通話しているような体験を作るアプリです。<br><br>
+          あなたがイマジナリーフレンドの声を出すと、その声がイヤホン・ヘッドホン越しに聞こえてきます。
+        </div>
+      </div>
+      <div class="welcome-section">
+        <div class="welcome-section-title">⚠️ 必ずお読みください</div>
+        <div class="welcome-section-body">
+          <strong>必ずイヤホン・ヘッドホンを使用してください。</strong><br><br>
+          スピーカーで使用した場合、マイクがスピーカーの音を拾い続けることで「ハウリング」という大きなノイズが発生します。
+        </div>
+      </div>
+      <div class="welcome-section">
+        <div class="welcome-section-title">録音データについて</div>
+        <div class="welcome-section-body">
+          録音データはブラウザ内に一時保存されます。ブラウザのページを閉じると録音データは消えます。<br><br>
+          保存したい場合は、録音一覧からダウンロードしてください。また、長時間の録音はファイルサイズが大きくなる場合があります。
+        </div>
+      </div>
+    </div>
+    <button class="welcome-btn" onclick="startApp()">はじめる</button>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div id="homeScreen" class="screen">
+  <div class="home-header">
+    <div class="home-header-left">
+      <button class="icon-btn" onclick="showHelp()" title="ヘルプ">？</button>
+    </div>
+    <div class="home-header-title">imaginary call</div>
+    <div class="home-header-right">
+      <button class="icon-btn" onclick="showAddContact()" title="連絡先追加">＋</button>
+      <button class="icon-btn" onclick="showSettings()" title="設定">⚙</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('contacts')">連絡先</button>
+    <button class="tab-btn" onclick="switchTab('recordings')">録音</button>
+  </div>
+
+  <div id="contactsTab" class="tab-content active">
+    <div class="contact-list" id="contactList"></div>
+  </div>
+
+  <div id="recordingsTab" class="tab-content">
+    <div class="recording-list" id="recordingList"></div>
+  </div>
+</div>
+
+<!-- ===== CALL ===== -->
+<div id="callScreen" class="screen">
+  <div class="call-card">
+  <div class="call-header">
+    <div class="call-timer" id="callTimer">00:00</div>
+  </div>
+
+  <div class="call-center">
+    <div class="call-avatar-wrap" id="callAvatarWrap" onclick="toggleMonitor()">
+      <div class="call-avatar" id="callAvatar">👤</div>
+      <div class="call-avatar-ring"></div>
+    </div>
+    <div class="call-name" id="callName">—</div>
+    <div class="call-status" id="callStatus">タップしてモニター開始</div>
+    <div class="call-waveform" id="callWaveform"></div>
+  </div>
+
+  <div class="call-footer">
+    <div class="call-ctrl">
+      <button class="call-ctrl-btn btn-mute" id="muteBtn" onclick="toggleMute()">🎙</button>
+      <span class="call-ctrl-label">ミュート</span>
+    </div>
+    <div class="call-ctrl">
+      <button class="call-ctrl-btn btn-end" onclick="endCall()">📵</button>
+      <span class="call-ctrl-label">終了</span>
+    </div>
+    <div class="call-ctrl">
+      <button class="call-ctrl-btn btn-rec" id="recBtn" onclick="toggleRec()">
+        <span class="rec-dot">⏺</span>
+      </button>
+      <span class="call-ctrl-label" id="recLabel">録音</span>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div id="settingsScreen" class="screen">
+  <div class="settings-header">
+    <button class="back-btn" onclick="showScreen('homeScreen')">←</button>
+    <div class="settings-title">設定</div>
+  </div>
+  <div class="settings-body">
+    <div class="settings-section">
+      <div class="settings-section-title">キーボードショートカット（PC用）</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">モニター ON/OFF</div>
+          <div class="settings-row-sub">デフォルト：F12</div>
+        </div>
+        <button class="key-capture-btn" id="monitorKeyBtn" onclick="startKeyCapture()">F12</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-section-title">テーマ</div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">背景色</div>
+          <div class="settings-row-sub">画面の背景</div>
+        </div>
+        <div class="color-row">
+          <input type="color" class="color-input" id="bgColorInput" value="#0e0e12" oninput="applyTheme()">
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">UI色</div>
+          <div class="settings-row-sub">カードやパネルの色</div>
+        </div>
+        <div class="color-row">
+          <input type="color" class="color-input" id="surfaceColorInput" value="#17171e" oninput="applyTheme()">
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <div class="settings-row-label">文字・アイコン色</div>
+          <div class="settings-row-sub">テキストとアイコンの色</div>
+        </div>
+        <div class="color-row">
+          <input type="color" class="color-input" id="textColorInput" value="#e8e6f2" oninput="applyTheme()">
+        </div>
+      </div>
+      <div class="settings-row">
+        <button class="key-capture-btn" style="width:100%" onclick="resetTheme()">テーマをリセット</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HELP ===== -->
+<div id="helpScreen" class="screen">
+  <div class="settings-header">
+    <button class="back-btn" id="helpBackBtn">←</button>
+    <div class="settings-title">ヘルプ</div>
+  </div>
+  <div class="help-body">
+    <div class="help-card">
+      <div class="help-card-title">アプリの使い方</div>
+      <div class="help-card-body">
+        このアプリは「音声モニタリング」という技術を使って、イマジナリーフレンドと通話しているような体験を作るアプリです。<br><br>
+        あなたがイマジナリーフレンドの声を出すと、その声がイヤホン・ヘッドホン越しに聞こえてきます。
+      </div>
+    </div>
+    <div class="help-card">
+      <div class="help-card-title">⚠️ ハウリングについて</div>
+      <div class="help-card-body">
+        <strong>必ずイヤホン・ヘッドホンを使用してください。</strong><br><br>
+        スピーカーで使用した場合、マイクがスピーカーの音を拾い続けることで「ハウリング」という大きなノイズが発生します。
+      </div>
+    </div>
+    <div class="help-card">
+      <div class="help-card-title">録音データについて</div>
+      <div class="help-card-body">
+        録音データはブラウザ内に一時保存されます。ブラウザのページを閉じると録音データは消えます。<br><br>
+        保存したい場合は、録音一覧からダウンロードしてください。長時間の録音はファイルサイズが大きくなる場合があります。
+      </div>
+    </div>
+    <div class="help-card">
+      <div class="help-card-title">通話画面の操作</div>
+      <div class="help-card-body">
+        <strong>アイコンをタップ</strong>：音声モニタリングのON/OFFを切り替えます。モニタリングONのとき、あなたの声がイヤホン越しに聞こえます。<br><br>
+        <strong>ミュートボタン</strong>：マイク入力とモニタリングを一時停止します。録音中の場合、録音は継続しますが音声は入りません。<br><br>
+        <strong>録音ボタン</strong>：録音を開始/停止します。録音データは録音タブで確認できます。
+      </div>
+    </div>
+    <div class="help-card">
+      <div class="help-card-title">ボイスチェンジャーとの併用について</div>
+      <div class="help-card-body">
+        外部のボイスチェンジャーソフトと仮想オーディオデバイス（VB-Audioなど）を組み合わせることで、変換した声をこのアプリで使用することができます。<br><br>
+        ただし、モニタリングのON/OFFとボイスチェンジャーのON/OFFは連動しないため、録音機能との相性はよくありません。PC環境限定の応用的な使い方になります。
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ADD/EDIT CONTACT MODAL ===== -->
+<div id="contactModal" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="contactModalTitle">連絡先を追加</div>
+    <label class="modal-label">名前</label>
+    <input type="text" class="modal-input" id="contactNameInput" placeholder="イマジナリーフレンドの名前">
+    <label class="modal-label">アイコン（任意）</label>
+    <div class="avatar-upload-area" onclick="document.getElementById('avatarFileInput').click()">
+      <div class="avatar-preview" id="avatarPreview">👤</div>
+      <div class="avatar-upload-hint">タップして画像を選択（PNG）</div>
+    </div>
+    <input type="file" id="avatarFileInput" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none" onchange="onAvatarSelected(event)">
+    <button class="modal-btn primary" onclick="saveContact()">保存</button>
+    <button class="modal-btn secondary" onclick="closeContactModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- ===== CONTEXT MENU MODAL ===== -->
+<div id="menuModal" class="modal-overlay" onclick="closeMenuModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="menu-list">
+      <button class="menu-item" onclick="editContactName()"><span class="menu-icon">✏️</span>名前を変更する</button>
+      <button class="menu-item" onclick="editContactIcon()"><span class="menu-icon">🖼</span>アイコンを変更する</button>
+      <button class="menu-item danger" onclick="deleteContact()"><span class="menu-icon">🗑</span>削除する</button>
+    </div>
+    <button class="modal-btn secondary" style="margin-top:12px" onclick="closeMenuModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- ===== CALL DIALOG ===== -->
+<div id="callDialog" class="dialog-overlay">
+  <div class="dialog">
+    <div class="dialog-icon">🎧</div>
+    <div class="dialog-title">通話を開始しますか？</div>
+    <div class="dialog-body">ハウリング防止のため、イヤホンまたはヘッドホンが接続されていることを確認してください。</div>
+    <div class="dialog-btns">
+      <button class="dialog-btn cancel" onclick="closeCallDialog()">キャンセル</button>
+      <button class="dialog-btn confirm" onclick="confirmCall()">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ===== AVATAR TRIMMER ===== -->
+<div id="trimmerOverlay">
+  <div class="trimmer-title">アイコンの位置とサイズを調整</div>
+  <div class="trimmer-hint">ドラッグで位置を調整、スライダーでズームできます</div>
+  <div class="trimmer-stage" id="trimmerStage">
+    <canvas id="trimmerCanvas" width="280" height="280"></canvas>
+  </div>
+  <div class="trimmer-zoom">
+    <span class="trimmer-zoom-icon">🔍</span>
+    <input type="range" id="trimmerZoom" min="0.5" max="3" step="0.01" value="1">
+  </div>
+  <div class="trimmer-btns">
+    <button class="trimmer-btn cancel" onclick="closeTrimmer()">キャンセル</button>
+    <button class="trimmer-btn ok" onclick="confirmTrimmer()">決定</button>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+let recordings = [];
+let editingContactId = null;
+let pendingCallContactId = null;
+let currentCallContact = null;
+let pendingAvatarData = null;
+let helpPrevScreen = 'homeScreen';
+
+// Audio
+let audioCtx = null, stream = null, sourceNode = null;
+let gainNode = null, analyser = null, animFrame = null;
+let isInitialized = false, isMonitoring = false, isMuted = false;
+let isRecording = false;
+let scriptProcessor = null, recBuffers = [], recSampleRate = 44100;
+let lastBlob = null;
+
+// Timer
+let callStartTime = null, timerInterval = null;
+
+// Settings
+let monitorKey = { code: 'F12', label: 'F12' };
+let selectedMicId = '';
+let isCapturingKey = false;
+
+// Theme
+let themeColors = JSON.parse(localStorage.getItem('themeColors') || 'null');
+
+// ===== INIT =====
+(function init() {
+  if (themeColors) applyThemeColors(themeColors);
+
+  document.addEventListener('keydown', onKeyDown);
+
+  document.getElementById('helpBackBtn').onclick = () => showScreen(helpPrevScreen);
+
+  // Wave bars
+  const wf = document.getElementById('callWaveform');
+  for (let i = 0; i < 8; i++) {
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    wf.appendChild(b);
+  }
+
+  if (localStorage.getItem('welcomed')) {
+    showScreen('homeScreen');
+  } else {
+    showScreen('welcomeScreen');
+  }
+  renderContacts();
+  renderRecordings();
+})();
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function startApp() {
+  localStorage.setItem('welcomed', '1');
+  showScreen('homeScreen');
+}
+
+function showHelp() {
+  helpPrevScreen = document.querySelector('.screen.active')?.id || 'homeScreen';
+  showScreen('helpScreen');
+}
+
+function showSettings() {
+  showScreen('settingsScreen');
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b, i) => {
+    b.classList.toggle('active', (i === 0 && tab === 'contacts') || (i === 1 && tab === 'recordings'));
+  });
+  document.getElementById('contactsTab').classList.toggle('active', tab === 'contacts');
+  document.getElementById('recordingsTab').classList.toggle('active', tab === 'recordings');
+}
+
+// ===== CONTACTS =====
+function renderContacts() {
+  const list = document.getElementById('contactList');
+  if (contacts.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">👤</div>
+      <div class="empty-text">連絡先がありません<br>＋ボタンから追加してください</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = contacts.map(c => `
+    <div class="contact-item" id="ci_${c.id}">
+      <div class="contact-avatar">${c.avatar ? `<img src="${c.avatar}">` : '👤'}</div>
+      <div class="contact-name">${escHtml(c.name)}</div>
+      <div class="contact-actions">
+        <button class="call-btn" onclick="startCallFlow('${c.id}')" title="通話">📞</button>
+        <button class="more-btn" onclick="openMenu('${c.id}')">⋮</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function saveContacts() {
+  localStorage.setItem('contacts', JSON.stringify(contacts));
+}
+
+// ===== ADD/EDIT CONTACT =====
+function showAddContact() {
+  editingContactId = null;
+  pendingAvatarData = null;
+  document.getElementById('contactModalTitle').textContent = '連絡先を追加';
+  document.getElementById('contactNameInput').value = '';
+  document.getElementById('avatarPreview').innerHTML = '👤';
+  document.getElementById('contactModal').classList.add('active');
+}
+
+function closeContactModal() {
+  document.getElementById('contactModal').classList.remove('active');
+  pendingAvatarData = null;
+}
+
+function onAvatarSelected(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => openTrimmer(ev.target.result);
+  reader.readAsDataURL(file);
+  // ファイル入力をリセット（同じファイルを再選択できるように）
+  e.target.value = '';
+}
+
+// ===== AVATAR TRIMMER =====
+let trimImg = null;
+let trimX = 0, trimY = 0, trimZoom = 1;
+let trimDragging = false;
+let trimDragStartX = 0, trimDragStartY = 0;
+let trimDragOriginX = 0, trimDragOriginY = 0;
+const TRIM_SIZE = 280;
+
+function openTrimmer(src) {
+  trimImg = new Image();
+  trimImg.onload = () => {
+    // 初期ズーム：画像がステージを埋める最小ズーム
+    const minZoom = Math.max(TRIM_SIZE / trimImg.width, TRIM_SIZE / trimImg.height);
+    trimZoom = minZoom;
+    trimX = (TRIM_SIZE - trimImg.width * trimZoom) / 2;
+    trimY = (TRIM_SIZE - trimImg.height * trimZoom) / 2;
+    document.getElementById('trimmerZoom').min = minZoom;
+    document.getElementById('trimmerZoom').value = trimZoom;
+    renderTrimmer();
+    document.getElementById('trimmerOverlay').classList.add('active');
+  };
+  trimImg.src = src;
+}
+
+function closeTrimmer() {
+  document.getElementById('trimmerOverlay').classList.remove('active');
+}
+
+function confirmTrimmer() {
+  // 280x280のキャンバスから切り出す
+  const out = document.createElement('canvas');
+  out.width = 280; out.height = 280;
+  const ctx = out.getContext('2d');
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(140, 140, 140, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.drawImage(trimImg, trimX, trimY, trimImg.width * trimZoom, trimImg.height * trimZoom);
+  ctx.restore();
+  pendingAvatarData = out.toDataURL('image/png');
+  document.getElementById('avatarPreview').innerHTML = `<img src="${pendingAvatarData}">`;
+  closeTrimmer();
+}
+
+function renderTrimmer() {
+  const canvas = document.getElementById('trimmerCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, TRIM_SIZE, TRIM_SIZE);
+  ctx.drawImage(trimImg, trimX, trimY, trimImg.width * trimZoom, trimImg.height * trimZoom);
+}
+
+// トリマー ドラッグ（マウス）
+document.addEventListener('DOMContentLoaded', () => {});
+window.addEventListener('load', () => {
+  const stage = document.getElementById('trimmerStage');
+
+  stage.addEventListener('mousedown', e => {
+    trimDragging = true;
+    trimDragStartX = e.clientX; trimDragStartY = e.clientY;
+    trimDragOriginX = trimX; trimDragOriginY = trimY;
+    e.preventDefault();
+  });
+  window.addEventListener('mousemove', e => {
+    if (!trimDragging) return;
+    trimX = trimDragOriginX + (e.clientX - trimDragStartX);
+    trimY = trimDragOriginY + (e.clientY - trimDragStartY);
+    renderTrimmer();
+  });
+  window.addEventListener('mouseup', () => { trimDragging = false; });
+
+  // タッチ
+  stage.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      trimDragging = true;
+      trimDragStartX = e.touches[0].clientX; trimDragStartY = e.touches[0].clientY;
+      trimDragOriginX = trimX; trimDragOriginY = trimY;
+    }
+    e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('touchmove', e => {
+    if (!trimDragging || e.touches.length !== 1) return;
+    trimX = trimDragOriginX + (e.touches[0].clientX - trimDragStartX);
+    trimY = trimDragOriginY + (e.touches[0].clientY - trimDragStartY);
+    renderTrimmer();
+  }, { passive: false });
+  window.addEventListener('touchend', () => { trimDragging = false; });
+
+  // ズームスライダー
+  document.getElementById('trimmerZoom').addEventListener('input', e => {
+    const newZoom = parseFloat(e.target.value);
+    // ズーム中心をステージ中央に固定
+    const cx = TRIM_SIZE / 2, cy = TRIM_SIZE / 2;
+    trimX = cx - (cx - trimX) * (newZoom / trimZoom);
+    trimY = cy - (cy - trimY) * (newZoom / trimZoom);
+    trimZoom = newZoom;
+    renderTrimmer();
+  });
+});
+
+function saveContact() {
+  const name = document.getElementById('contactNameInput').value.trim();
+  if (!name) { showToast('名前を入力してください'); return; }
+
+  if (editingContactId) {
+    const c = contacts.find(x => x.id === editingContactId);
+    if (c) {
+      c.name = name;
+      if (pendingAvatarData) c.avatar = pendingAvatarData;
+    }
+  } else {
+    contacts.push({ id: Date.now().toString(), name, avatar: pendingAvatarData || '' });
+  }
+  saveContacts();
+  renderContacts();
+  closeContactModal();
+}
+
+// ===== MENU =====
+let menuContactId = null;
+
+function openMenu(id) {
+  menuContactId = id;
+  document.getElementById('menuModal').classList.add('active');
+}
+
+function closeMenuModal() {
+  document.getElementById('menuModal').classList.remove('active');
+}
+
+function editContactName() {
+  closeMenuModal();
+  const c = contacts.find(x => x.id === menuContactId);
+  if (!c) return;
+  editingContactId = menuContactId;
+  pendingAvatarData = null;
+  document.getElementById('contactModalTitle').textContent = '名前を変更';
+  document.getElementById('contactNameInput').value = c.name;
+  document.getElementById('avatarPreview').innerHTML = c.avatar ? `<img src="${c.avatar}">` : '👤';
+  document.getElementById('contactModal').classList.add('active');
+}
+
+function editContactIcon() {
+  closeMenuModal();
+  const c = contacts.find(x => x.id === menuContactId);
+  if (!c) return;
+  editingContactId = menuContactId;
+  pendingAvatarData = null;
+  document.getElementById('contactModalTitle').textContent = 'アイコンを変更';
+  document.getElementById('contactNameInput').value = c.name;
+  document.getElementById('avatarPreview').innerHTML = c.avatar ? `<img src="${c.avatar}">` : '👤';
+  document.getElementById('contactModal').classList.add('active');
+}
+
+function deleteContact() {
+  closeMenuModal();
+  const c = contacts.find(x => x.id === menuContactId);
+  if (!c) return;
+  if (confirm(`「${c.name}」を削除しますか？`)) {
+    contacts = contacts.filter(x => x.id !== menuContactId);
+    saveContacts();
+    renderContacts();
+  }
+}
+
+// ===== CALL FLOW =====
+function startCallFlow(id) {
+  pendingCallContactId = id;
+  document.getElementById('callDialog').classList.add('active');
+}
+
+function closeCallDialog() {
+  document.getElementById('callDialog').classList.remove('active');
+  pendingCallContactId = null;
+}
+
+function confirmCall() {
+  document.getElementById('callDialog').classList.remove('active');
+  const c = contacts.find(x => x.id === pendingCallContactId);
+  if (!c) return;
+  currentCallContact = c;
+  setupCallScreen(c);
+  showScreen('callScreen');
+  initMic();
+}
+
+function setupCallScreen(c) {
+  document.getElementById('callName').textContent = c.name;
+  const av = document.getElementById('callAvatar');
+  av.innerHTML = c.avatar ? `<img src="${c.avatar}">` : '👤';
+  document.getElementById('callStatus').textContent = 'タップしてモニター開始';
+  document.getElementById('callTimer').textContent = '00:00';
+  document.getElementById('callAvatarWrap').classList.remove('monitoring');
+  document.getElementById('callScreen').classList.remove('monitoring');
+  document.getElementById('muteBtn').classList.remove('active');
+  document.getElementById('recBtn').classList.remove('active');
+  document.getElementById('recLabel').textContent = '録音';
+
+  callStartTime = Date.now();
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const s = Math.floor((Date.now() - callStartTime) / 1000);
+    const m = Math.floor(s / 60);
+    document.getElementById('callTimer').textContent =
+      String(m).padStart(2,'0') + ':' + String(s % 60).padStart(2,'0');
+  }, 1000);
+}
+
+// ===== AUDIO =====
+async function initMic() {
+  try {
+    const constraints = { audio: selectedMicId
+      ? { deviceId: { exact: selectedMicId }, echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+      : { echoCancellation:false, noiseSuppression:false, autoGainControl:false }
+    };
+    stream = await navigator.mediaDevices.getUserMedia(constraints);
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    sourceNode = audioCtx.createMediaStreamSource(stream);
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0;
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 64;
+    sourceNode.connect(analyser);
+    analyser.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    isInitialized = true;
+    animateWave();
+  } catch(e) {
+    showToast('マイクへのアクセスが許可されていません');
+  }
+}
+
+function releaseMic() {
+  if (scriptProcessor) { scriptProcessor.disconnect(); scriptProcessor.onaudioprocess = null; scriptProcessor = null; }
+  if (animFrame) { cancelAnimationFrame(animFrame); animFrame = null; }
+  if (gainNode) gainNode.disconnect();
+  if (sourceNode) sourceNode.disconnect();
+  if (audioCtx) audioCtx.close();
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  audioCtx = null; stream = null; sourceNode = null; gainNode = null; analyser = null;
+  isInitialized = false; isMonitoring = false; isMuted = false;
+}
+
+function toggleMonitor() {
+  if (!isInitialized) return;
+  if (isMuted) { showToast('ミュート中です'); return; }
+  if (!isMonitoring) {
+    gainNode.gain.value = 1.0;
+    isMonitoring = true;
+    document.getElementById('callAvatarWrap').classList.add('monitoring');
+    document.getElementById('callScreen').classList.add('monitoring');
+    document.getElementById('callStatus').textContent = 'モニター中';
+  } else {
+    gainNode.gain.value = 0;
+    isMonitoring = false;
+    document.getElementById('callAvatarWrap').classList.remove('monitoring');
+    document.getElementById('callScreen').classList.remove('monitoring');
+    document.getElementById('callStatus').textContent = 'タップしてモニター開始';
+  }
+}
+
+function toggleMute() {
+  if (!isInitialized) return;
+  isMuted = !isMuted;
+  const btn = document.getElementById('muteBtn');
+  if (isMuted) {
+    gainNode.gain.value = 0;
+    isMonitoring = false;
+    document.getElementById('callAvatarWrap').classList.remove('monitoring');
+    document.getElementById('callScreen').classList.remove('monitoring');
+    document.getElementById('callStatus').textContent = 'ミュート中';
+    btn.classList.add('active');
+    btn.textContent = '🔇';
+  } else {
+    btn.classList.remove('active');
+    btn.textContent = '🎙';
+    document.getElementById('callStatus').textContent = 'タップしてモニター開始';
+  }
+}
+
+// WAV録音
+function toggleRec() {
+  if (!isInitialized) { showToast('通話中のみ録音できます'); return; }
+  if (!isRecording) startRec(); else stopRec();
+}
+
+function startRec() {
+  recBuffers = []; recSampleRate = audioCtx.sampleRate;
+  scriptProcessor = audioCtx.createScriptProcessor(4096, 1, 1);
+  sourceNode.connect(scriptProcessor);
+  scriptProcessor.connect(audioCtx.destination);
+  scriptProcessor.onaudioprocess = e => {
+    if (!isMuted) recBuffers.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+    else recBuffers.push(new Float32Array(4096)); // 無音を入れる
+  };
+  isRecording = true;
+  document.getElementById('recBtn').classList.add('active');
+  document.getElementById('recLabel').textContent = '停止';
+}
+
+function stopRec() {
+  if (scriptProcessor) {
+    scriptProcessor.disconnect();
+    scriptProcessor.onaudioprocess = null;
+    scriptProcessor = null;
+  }
+  isRecording = false;
+  document.getElementById('recBtn').classList.remove('active');
+  document.getElementById('recLabel').textContent = '録音';
+
+  const total = recBuffers.reduce((a, b) => a + b.length, 0);
+  if (total === 0) return;
+  const merged = new Float32Array(total);
+  let offset = 0;
+  for (const b of recBuffers) { merged.set(b, offset); offset += b.length; }
+  const blob = encodeWav(merged, recSampleRate);
+
+  const now = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const fname = `${currentCallContact.name}_${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}.wav`;
+
+  recordings.unshift({ id: Date.now().toString(), name: fname, blob, contact: currentCallContact.name });
+  renderRecordings();
+  showToast('録音を保存しました');
+}
+
+function encodeWav(samples, sr) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const ws = (o, s) => { for (let i=0;i<s.length;i++) v.setUint8(o+i, s.charCodeAt(i)); };
+  ws(0,'RIFF'); v.setUint32(4,36+samples.length*2,true); ws(8,'WAVE');
+  ws(12,'fmt '); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+  ws(36,'data'); v.setUint32(40,samples.length*2,true);
+  let idx=44;
+  for (let i=0;i<samples.length;i++) {
+    const s=Math.max(-1,Math.min(1,samples[i]));
+    v.setInt16(idx, s<0?s*0x8000:s*0x7FFF, true); idx+=2;
+  }
+  return new Blob([buf], {type:'audio/wav'});
+}
+
+function endCall() {
+  if (isRecording) stopRec();
+  releaseMic();
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  showScreen('homeScreen');
+  currentCallContact = null;
+}
+
+// ===== WAVE ANIMATION =====
+function animateWave() {
+  if (!analyser) return;
+  const bars = document.querySelectorAll('.wave-bar');
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  function draw() {
+    animFrame = requestAnimationFrame(draw);
+    analyser.getByteFrequencyData(data);
+    bars.forEach((bar, i) => {
+      const idx = Math.floor(i * data.length / bars.length);
+      const val = data[idx] / 255;
+      bar.style.height = (4 + val * 32) + 'px';
+    });
+  }
+  draw();
+}
+
+// ===== RECORDINGS =====
+function renderRecordings() {
+  const list = document.getElementById('recordingList');
+  if (recordings.length === 0) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">🎙</div>
+      <div class="empty-text">録音データがありません<br>通話中に録音ボタンを押してください</div>
+    </div>`;
+    return;
+  }
+  list.innerHTML = recordings.map(r => `
+    <div class="recording-item">
+      <div class="recording-header">
+        <div class="recording-icon">🎵</div>
+        <div class="recording-info">
+          <div class="recording-name">${escHtml(r.name)}</div>
+          <div class="recording-meta">${escHtml(r.contact)}</div>
+        </div>
+      </div>
+      <audio class="hidden-audio" id="audio_${r.id}"></audio>
+      <div class="rec-player">
+        <div class="rec-player-top">
+          <button class="rec-play-btn" id="playbtn_${r.id}" onclick="togglePlay('${r.id}')">▶</button>
+          <div class="rec-seek-wrap" onclick="seekRecording(event, '${r.id}')">
+            <div class="rec-seek-track">
+              <div class="rec-seek-fill" id="fill_${r.id}"></div>
+            </div>
+            <input type="range" class="rec-seek-input" id="seek_${r.id}"
+              min="0" max="100" value="0" step="0.1"
+              oninput="onSeekInput(event, '${r.id}')"
+              onchange="onSeekChange(event, '${r.id}')">
+          </div>
+          <div class="rec-time" id="time_${r.id}">0:00 / 0:00</div>
+        </div>
+        <div class="recording-controls">
+          <button class="rec-ctrl-btn dl" onclick="downloadRecording('${r.id}')">⬇ 保存</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  // 各audioのイベントを設定
+  recordings.forEach(r => initPlayerEvents(r.id, r.blob));
+}
+
+function initPlayerEvents(id, blob) {
+  const audio = document.getElementById('audio_' + id);
+  if (!audio) return;
+  if (!audio.src) audio.src = URL.createObjectURL(blob);
+
+  audio.addEventListener('timeupdate', () => updatePlayerUI(id));
+  audio.addEventListener('loadedmetadata', () => updatePlayerUI(id));
+  audio.addEventListener('ended', () => {
+    document.getElementById('playbtn_' + id).textContent = '▶';
+    document.getElementById('fill_' + id).style.width = '0%';
+    document.getElementById('seek_' + id).value = 0;
+    updatePlayerUI(id);
+  });
+}
+
+function updatePlayerUI(id) {
+  const audio = document.getElementById('audio_' + id);
+  if (!audio) return;
+  const cur = audio.currentTime || 0;
+  const dur = audio.duration || 0;
+  const pct = dur > 0 ? (cur / dur) * 100 : 0;
+  const fillEl = document.getElementById('fill_' + id);
+  const seekEl = document.getElementById('seek_' + id);
+  const timeEl = document.getElementById('time_' + id);
+  if (fillEl) fillEl.style.width = pct + '%';
+  if (seekEl) seekEl.value = pct;
+  if (timeEl) timeEl.textContent = formatTime(cur) + ' / ' + formatTime(dur);
+}
+
+function formatTime(s) {
+  if (!isFinite(s)) return '0:00';
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+function togglePlay(id) {
+  const audio = document.getElementById('audio_' + id);
+  const btn = document.getElementById('playbtn_' + id);
+  if (!audio) return;
+  if (audio.paused) {
+    // 他の再生中のものを止める
+    recordings.forEach(r => {
+      if (r.id !== id) {
+        const a = document.getElementById('audio_' + r.id);
+        const b = document.getElementById('playbtn_' + r.id);
+        if (a && !a.paused) { a.pause(); if (b) b.textContent = '▶'; }
+      }
+    });
+    audio.play();
+    btn.textContent = '⏸';
+  } else {
+    audio.pause();
+    btn.textContent = '▶';
+  }
+}
+
+function onSeekInput(e, id) {
+  const audio = document.getElementById('audio_' + id);
+  if (!audio || !audio.duration) return;
+  const pct = parseFloat(e.target.value);
+  const fill = document.getElementById('fill_' + id);
+  if (fill) fill.style.width = pct + '%';
+}
+
+function onSeekChange(e, id) {
+  const audio = document.getElementById('audio_' + id);
+  if (!audio || !audio.duration) return;
+  audio.currentTime = (parseFloat(e.target.value) / 100) * audio.duration;
+}
+
+function playRecording(id) { togglePlay(id); }
+
+function downloadRecording(id) {
+  const r = recordings.find(x => x.id === id);
+  if (!r) return;
+  const url = URL.createObjectURL(r.blob);
+  const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+  if (isIOS && navigator.share) {
+    const file = new File([r.blob], r.name, { type: 'audio/wav' });
+    navigator.share({ files: [file], title: r.name })
+      .catch(() => {});
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = r.name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 1000);
+}
+
+// ===== SETTINGS =====
+function startKeyCapture() {
+  if (isCapturingKey) return;
+  isCapturingKey = true;
+  const btn = document.getElementById('monitorKeyBtn');
+  btn.textContent = 'キーを押して…';
+  btn.classList.add('listening');
+}
+
+function onKeyDown(e) {
+  if (isCapturingKey) {
+    e.preventDefault();
+    const label = e.key === ' ' ? 'Space' : e.key;
+    monitorKey = { code: e.code, label };
+    const btn = document.getElementById('monitorKeyBtn');
+    btn.textContent = label;
+    btn.classList.remove('listening');
+    isCapturingKey = false;
+    return;
+  }
+  if (monitorKey.code && e.code === monitorKey.code) {
+    e.preventDefault();
+    const cs = document.querySelector('.screen.active');
+    if (cs && cs.id === 'callScreen') toggleMonitor();
+  }
+}
+
+// ===== THEME =====
+function applyTheme() {
+  const bg = document.getElementById('bgColorInput').value;
+  const surface = document.getElementById('surfaceColorInput').value;
+  const text = document.getElementById('textColorInput').value;
+  applyThemeColors({ bg, surface, text });
+  localStorage.setItem('themeColors', JSON.stringify({ bg, surface, text }));
+}
+
+function applyThemeColors(colors) {
+  const r = document.documentElement;
+  if (colors.bg) {
+    r.style.setProperty('--bg', colors.bg);
+    r.style.setProperty('--call-bg', colors.bg);
+  }
+  if (colors.surface) {
+    r.style.setProperty('--surface', colors.surface);
+    // surface2はsurfaceより少し明るく（簡易計算）
+    r.style.setProperty('--surface2', colors.surface);
+  }
+  if (colors.text) {
+    r.style.setProperty('--text', colors.text);
+    // text-mutedはtext色の60%透明度相当
+    r.style.setProperty('--text-muted', colors.text + '99');
+    r.style.setProperty('--text-sub', colors.text + 'cc');
+  }
+  // 入力欄を同期
+  const bgEl = document.getElementById('bgColorInput');
+  const sfEl = document.getElementById('surfaceColorInput');
+  const txEl = document.getElementById('textColorInput');
+  if (bgEl && colors.bg) bgEl.value = colors.bg;
+  if (sfEl && colors.surface) sfEl.value = colors.surface;
+  if (txEl && colors.text) txEl.value = colors.text;
+}
+
+function resetTheme() {
+  localStorage.removeItem('themeColors');
+  const r = document.documentElement;
+  ['--bg','--call-bg','--surface','--surface2','--text','--text-muted','--text-sub'].forEach(v => r.style.removeProperty(v));
+  document.getElementById('bgColorInput').value = '#0e0e12';
+  document.getElementById('surfaceColorInput').value = '#17171e';
+  document.getElementById('textColorInput').value = '#e8e6f2';
+}
+
+// ===== TOAST =====
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
